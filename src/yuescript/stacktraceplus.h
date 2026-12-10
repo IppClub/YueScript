@@ -324,10 +324,13 @@ local function getYueLineNumber(fname, line)
 		source = yueCompiled["@="..fname]
 	end
 	if not source then
-		local name_path = fname:gsub("%.", yue.options.dirsep)
+		-- Module names may use dots as separators, but file paths can contain
+		-- real dots (for example, a project in a .codex worktree).
+		local is_path = fname:find("/", 1, true) or fname:find("\\", 1, true)
+		local name_path = is_path and fname or fname:gsub("%.", yue.options.dirsep)
 		local file_exist, file_path
 		for path in package.path:gmatch("[^;]+") do
-			file_path = path:gsub("?", name_path)
+			file_path = path:gsub("%?", function() return name_path end)
 			file_exist = yue.file_exist(file_path)
 			if file_exist then
 				break
