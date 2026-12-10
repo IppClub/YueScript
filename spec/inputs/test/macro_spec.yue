@@ -53,6 +53,21 @@ describe "macro", ->
 		]]
 		assert.same x, 4
 
+	it "should expand Lua blocks and expressions in implicit returns", ->
+		macro lua_code = (code) -> {:code, type: "lua"}
+		x = 0
+		update = ->
+			$lua_code[==[
+				if x == 0 then
+					x = 42
+				end
+			]==]
+		read = -> $lua_code [[x + 1]]
+
+		assert.same 0, select "#", update!
+		assert.same x, 42
+		assert.same read!, 43
+
 	it "should work in conditional compilation", ->
 		macro if_debug = (debug_code) ->
 			if $LINE > 0

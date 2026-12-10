@@ -48,6 +48,24 @@ local function f(a)
 		end
 		return assert.same(x, 4)
 	end)
+	it("should expand Lua blocks and expressions in implicit returns", function()
+		local x = 0
+		local update
+		update = function()
+			do
+if x == 0 then
+					x = 42
+				end
+			end
+		end
+		local read
+		read = function()
+			return (x + 1)
+		end
+		assert.same(0, select("#", update()))
+		assert.same(x, 42)
+		return assert.same(read(), 43)
+	end)
 	it("should work in conditional compilation", function()
 		local result = "debug mode"
 		return assert.same(result, "debug mode")

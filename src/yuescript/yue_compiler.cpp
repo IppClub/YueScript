@@ -78,7 +78,7 @@ static std::unordered_set<std::string> Metamethods = {
 	"close"s // Lua 5.4
 };
 
-const std::string_view version = "0.34.3"sv;
+const std::string_view version = "0.34.4"sv;
 const std::string_view extension = "yue"sv;
 
 class CompileError : public std::logic_error {
@@ -7515,45 +7515,47 @@ private:
 		str_list localVars;
 		bool before = false;
 		std::tie(type, codes, localVars, before) = expandMacroStr(chainValue, extraCode);
-		bool isBlock = (usage == ExpUsage::Common) && (chainList.size() < 2 || (chainList.size() == 2 && ast_is<Invoke_t, InvokeArgs_t>(chainList.back())));
+		bool isStandalone = chainList.size() < 2 || (chainList.size() == 2 && ast_is<Invoke_t, InvokeArgs_t>(chainList.back()));
+		bool isBlock = usage == ExpUsage::Common && isStandalone;
 		ParseInfo info;
 		if (type == "lua"sv) {
 			auto macroChunk = "=(macro "s + _parser.toString(x->name) + ')';
 			int top = lua_gettop(L);
 			DEFER(lua_settop(L, top));
-			if (isBlock) {
-				if (luaL_loadbuffer(L, codes.c_str(), codes.size(), macroChunk.c_str()) != 0) {
-					std::string err = lua_tostring(L, -1);
-					throw CompileError("lua macro is not expanding to valid block\n"s + err, x);
-				}
-				if (!codes.empty()) {
-					codes.insert(0, indent() + "do"s + nl(chainValue));
-					codes.append(_newLine + indent() + "end"s + nl(chainValue));
-				}
-				return {nullptr, nullptr, std::move(codes), std::move(localVars), before};
-			} else {
+			if (!isBlock) {
 				auto expCode = "return ("s + codes + ')';
-				if (luaL_loadbuffer(L, expCode.c_str(), expCode.size(), macroChunk.c_str()) != 0) {
+				if (luaL_loadbuffer(L, expCode.c_str(), expCode.size(), macroChunk.c_str()) == 0) {
+					codes = '(' + codes + ')';
+					auto plainItem = toAst<PlainItem_t>(codes, x);
+					auto newChain = x->new_ptr<ChainValue_t>();
+					newChain->items.push_back(plainItem);
+					ast_ptr<false, ast_node> exp;
+					exp.set(newExp(newChain, x));
+					if (!isStandalone) {
+						auto it = chainList.begin();
+						it++;
+						if (ast_is<Invoke_t, InvokeArgs_t>(*it)) it++;
+						for (; it != chainList.end(); ++it) {
+							newChain->items.push_back(*it);
+						}
+					}
+					return {exp, nullptr, Empty, std::move(localVars), before};
+				}
+				if (!allowBlockMacroReturn || !isStandalone) {
 					std::string err = lua_tostring(L, -1);
 					throw CompileError("lua macro is not expanding to valid expression\n"s + err, x);
 				}
-				Utils::trim(codes);
-				codes = '(' + codes + ')';
-				auto plainItem = toAst<PlainItem_t>(codes, x);
-				auto newChain = x->new_ptr<ChainValue_t>();
-				newChain->items.push_back(plainItem);
-				ast_ptr<false, ast_node> exp;
-				exp.set(newExp(newChain, x));
-				if (chainList.size() > 2 || (chainList.size() == 2 && !ast_is<Invoke_t, InvokeArgs_t>(chainList.back()))) {
-					auto it = chainList.begin();
-					it++;
-					if (chainList.size() > 1 && ast_is<Invoke_t, InvokeArgs_t>(*it)) it++;
-					for (; it != chainList.end(); ++it) {
-						newChain->items.push_back(*it);
-					}
-				}
-				return {exp, nullptr, Empty, std::move(localVars), before};
+				lua_pop(L, 1); // discard the expression error before validating the block
 			}
+			if (luaL_loadbuffer(L, codes.c_str(), codes.size(), macroChunk.c_str()) != 0) {
+				std::string err = lua_tostring(L, -1);
+				throw CompileError("lua macro is not expanding to valid block\n"s + err, x);
+			}
+			if (!codes.empty()) {
+				codes.insert(0, indent() + "do"s + nl(chainValue));
+				codes.append(_newLine + indent() + "end"s + nl(chainValue));
+			}
+			return {nullptr, nullptr, std::move(codes), std::move(localVars), before};
 		} else if (type == "text"sv) {
 			if (!isBlock) {
 				throw CompileError("text macro can only be placed where block macro is allowed"sv, x);
