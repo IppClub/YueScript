@@ -1,5 +1,5 @@
 return describe("table spreading", function()
-	return it("list and dict", function()
+	it("list and dict", function()
 		local template = {
 			foo = "Hello",
 			bar = "World",
@@ -32,5 +32,36 @@ return describe("table spreading", function()
 			foo = "Hello",
 			bar = "Bob"
 		})
+	end)
+	return it("assigns quoted keys after a spread", function()
+		local t = {
+			a = 1,
+			b = 0
+		}
+		local key = "d"
+		local x
+		do
+			local _tab_0 = { }
+			local _idx_0 = 1
+			for _key_0, _value_0 in pairs(t) do
+				if _idx_0 == _key_0 then
+					_tab_0[#_tab_0 + 1] = _value_0
+					_idx_0 = _idx_0 + 1
+				else
+					_tab_0[_key_0] = _value_0
+				end
+			end
+			_tab_0['b'] = 2
+			_tab_0["c"] = 3
+			_tab_0[tostring(key)] = 4
+			x = _tab_0
+		end
+		assert.same({
+			a = 1,
+			b = 2,
+			c = 3,
+			d = 4
+		}, x)
+		return assert.equal(0, t.b)
 	end)
 end)

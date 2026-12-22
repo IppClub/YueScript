@@ -8313,14 +8313,9 @@ private:
 						case id<Exp_t>():
 							chainValue->items.push_back(key);
 							break;
-						case id<DoubleString_t>():
-						case id<SingleString_t>():
-						case id<LuaString_t>(): {
-							auto strNode = x->new_ptr<String_t>();
-							strNode->str.set(key);
-							chainValue->items.push_back(strNode);
+						case id<String_t>():
+							chainValue->items.push_back(newExp(static_cast<String_t*>(key), key));
 							break;
-						}
 						default: YUEE("AST node mismatch", key); break;
 					}
 					auto assign = assignment->action.to<Assign_t>();
