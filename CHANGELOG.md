@@ -21,6 +21,12 @@ The implementation for the original Moonscript language 0.5.0 can be found in th
 
 * Added annotation statement regression coverage, including generated annotations, before/after insertion, class registration, and function-wrapper use cases.
 * Updated macro documentation and localized docs for annotation statements.
+* Added a macro example showing how to pass an indented block with `|` (#263).
+
+### Fixed Issues
+
+* Fixed quoted keys after a table spread (#262).
+* Fixed Windows Lua 5.3 DLL packaging for x86 and x64.
 
 ## v0.33.x
 
