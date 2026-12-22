@@ -102,6 +102,9 @@ if (f1() and f2() and f3()) then
 	print("OK")
 end
 do
+	print("first line\nsecond line")
+end
+do
 	local funcA
 	funcA = function() end
 end
@@ -206,6 +209,9 @@ end
 local value = item
 if (f1() and f2() and f3()) then
 	print("OK")
+end
+do
+	print("first line\nsecond line")
 end
 do
 	local funcA

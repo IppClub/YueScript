@@ -73,6 +73,31 @@ if $and f1!, f2!, f3!
 </div>
 </div>
 
+Mit `|` nach dem Makronamen übergibst du einen eingerückten Block als mehrzeiliges Zeichenkettenliteral. Zur Kompilierzeit enthält `block` den Quelltext des Literals einschließlich des führenden `|` und der Einrückung. Das Makro stellt `print ` voran und erzeugt so eine gültige YueScript-Anweisung, die zur Laufzeit beide Zeilen ausgibt.
+
+```yuescript
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+<div class="yue-example">
+<button type="button" data-yue-compile>Compile</button>
+<div hidden data-pagefind-ignore>
+
+```yue
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+</div>
+</div>
+
 ## Rohcode einfügen
 
 Eine Makrofunktion kann entweder einen YueScript-String oder eine Konfigurationstabelle mit Lua-Code zurückgeben.

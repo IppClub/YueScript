@@ -73,6 +73,31 @@ if $and f1!, f2!, f3!
 </div>
 </div>
 
+Gunakan `|` setelah nama makro untuk meneruskan blok berindentasi sebagai literal string multibaris. Saat kompilasi, `block` berisi kode sumber literal beserta tanda `|` di awal dan indentasinya. Makro menambahkan `print ` di awal untuk membentuk pernyataan YueScript yang valid. Saat program dijalankan, kedua baris dicetak sekaligus.
+
+```yuescript
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+<div class="yue-example">
+<button type="button" data-yue-compile>Compile</button>
+<div hidden data-pagefind-ignore>
+
+```yue
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+</div>
+</div>
+
 ## Menyisipkan Kode Mentah
 
 Fungsi macro bisa mengembalikan string YueScript atau tabel konfigurasi yang berisi kode Lua.

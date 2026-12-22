@@ -73,6 +73,31 @@ if $and f1!, f2!, f3!
 </div>
 </div>
 
+Use `|` após o nome da macro para passar um bloco indentado como um literal de string de várias linhas. Em tempo de compilação, `block` contém o código do literal, incluindo o `|` inicial e a indentação. A macro acrescenta `print ` no início para formar uma instrução YueScript válida que imprime as duas linhas em tempo de execução.
+
+```yuescript
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+<div class="yue-example">
+<button type="button" data-yue-compile>Compile</button>
+<div hidden data-pagefind-ignore>
+
+```yue
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+</div>
+</div>
+
 ## Inserir códigos brutos
 
 Uma função macro pode retornar uma string YueScript ou uma tabela de configuração contendo códigos Lua.

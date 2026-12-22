@@ -73,6 +73,31 @@ if $and f1!, f2!, f3!
 </div>
 </div>
 
+在宏名后加上 `|`，就能把缩进的文本块作为多行字符串字面量传给宏。编译时，`block` 收到的是包含开头的 `|` 和缩进的字符串源码。宏在前面加上 `print `，组成合法的 YueScript 语句。运行时会一次打印这两行文本。
+
+```yuescript
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+<div class="yue-example">
+<button type="button" data-yue-compile>Compile</button>
+<div hidden data-pagefind-ignore>
+
+```yue
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+</div>
+</div>
+
 ## 直接插入代码
 
 &emsp;&emsp;宏函数可以返回一个包含月之脚本代码的字符串，或是一个包含 Lua 代码字符串的配置表。

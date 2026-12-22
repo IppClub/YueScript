@@ -73,6 +73,31 @@ if $and f1!, f2!, f3!
 </div>
 </div>
 
+Use `|` after a macro name to pass an indented block as a multi-line string literal. At compile time, `block` contains the source of that literal, including the leading `|` and indentation. The macro prefixes it with `print ` to form a valid YueScript statement. At runtime, the two lines are printed together.
+
+```yuescript
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+<div class="yue-example">
+<button type="button" data-yue-compile>Compile</button>
+<div hidden data-pagefind-ignore>
+
+```yue
+macro show = (block) -> "print " .. block
+
+$show |
+  first line
+  second line
+```
+
+</div>
+</div>
+
 ## Insert Raw Codes
 
 A macro function can either return a YueScript string or a config table containing generated code.
